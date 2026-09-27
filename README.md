@@ -1,12 +1,12 @@
 # Running Start
 
-Prueba web real para Android: pasos estimados mediante acelerómetro y distancia mediante GPS. No incluye simulaciones.
+Prueba web real para iOS y Android: pasos estimados mediante acelerómetro y distancia mediante GPS. No incluye simulaciones.
 
-Abre la URL HTTPS en Chrome de Android, inicia y autoriza los permisos. Camina 20 pasos con el teléfono en el bolsillo y compara el resultado. Mantén la página visible y la pantalla encendida.
+Abre la URL HTTPS en Safari de iPhone o Chrome de Android. Pulsa Activar movimiento, acepta el permiso y después Iniciar recorrido. Camina 20 pasos con el teléfono en el bolsillo y compara el resultado. Mantén la página visible y la pantalla encendida.
 
 ## Alcance
 
-- `devicemotion` detecta impactos: es experimental, puede contar sacudidas y no accede al podómetro nativo de Android.
+- `devicemotion` detecta impactos: es experimental, puede contar sacudidas y no accede al podómetro nativo de iOS o Android.
 - `geolocation.watchPosition` registra distancia GPS con filtros de precisión y saltos; puede tener errores.
 - Captura pausada al ocultar la página. No garantiza seguimiento en segundo plano.
 - Última sesión guardada solo en localStorage del celular, incluidas coordenadas. Descarga JSON y borrado disponibles.
@@ -29,3 +29,9 @@ La validación con señales artificiales comprueba lógica, no precisión físic
 - Abre el enlace directamente en Chrome, no dentro del navegador de otra aplicación. Si no hay lecturas, revisa el permiso Sensores de movimiento del sitio.
 
 Ejecutar `node --test tests/sensors.cjs`. Estas pruebas usan entradas artificiales para verificar la lógica; no validan precisión física en un teléfono.
+
+## iOS y Android v1.2
+
+El permiso de movimiento se solicita desde un botón dedicado, directamente al tocarlo, antes de esperas o diálogos. Esto conserva la activación del usuario exigida por Safari. El permiso de ubicación es independiente. Los mensajes de recuperación se adaptan a iPhone/iPad y Android.
+
+La web no lee Apple Salud, Health Connect ni sus contadores de pasos. El conteo sigue siendo una estimación con el acelerómetro mientras la página está visible. Las pruebas de permisos son automatizadas; se requiere comprobar ambos dispositivos físicamente.
