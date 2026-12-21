@@ -6,13 +6,13 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Running Start · Tu caminata</title>
 <link rel="stylesheet" href="./vendor/leaflet/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-<link rel="stylesheet" href="walk.css?v=2">
-<script defer src="theme.js?v=2"></script>
+<link rel="stylesheet" href="walk.css?v=2.1">
+<script defer src="theme.js?v=2.1"></script>
 <script defer src="./vendor/leaflet/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script defer src="gps.js?v=2"></script>
-<script defer src="session.js?v=2"></script>
-<script defer src="route-map.js?v=2"></script>
-<script defer src="walk.js?v=2"></script>
+<script defer src="gps.js?v=2.1"></script>
+<script defer src="session.js?v=2.1"></script>
+<script defer src="route-map.js?v=2.1"></script>
+<script defer src="walk.js?v=2.1"></script>
 </head>
 <body>
 <main class="shell">
@@ -21,21 +21,23 @@
   <button type="button" id="theme" class="subtle" aria-pressed="false">Modo oscuro</button>
 </header>
 <section class="intro">
-  <div><p class="kicker">CAMINATA POR GPS</p><h1>Traza tu recorrido</h1><p class="muted">Mira por dónde vas y consulta tus pasos al terminar.</p></div>
-  <div class="clock glass"><span>TIEMPO ACTIVO</span><strong id="clock" role="timer">00:00:00</strong></div>
+  <div><p class="kicker">CAMINATA POR GPS</p><h1>Traza tu recorrido</h1><p class="muted">Tu ruta en el mapa y tus pasos al terminar.</p></div>
 </section>
 <section class="glass map-card" aria-labelledby="mapTitle">
   <div class="map-head"><h2 id="mapTitle">Mapa del recorrido</h2><p class="status" id="status" aria-live="polite">Listo para iniciar</p></div>
+  <div class="map-body">
+  <div class="clock glass"><span>TIEMPO ACTIVO</span><strong id="clock" role="timer">00:00:00</strong></div>
   <div id="map" aria-label="Mapa del recorrido" role="region"></div>
   <svg id="trace" hidden viewBox="0 0 600 300" role="img" aria-label="Trazo del recorrido sin calles"></svg>
   <div id="mapEmpty" class="map-empty">Inicia la caminata para ver tu recorrido</div>
+  </div>
   <div class="map-foot">
     <label><input id="streets" type="checkbox" checked> Mostrar calles</label>
     <button type="button" id="center" class="subtle" disabled>Centrar ruta</button>
   </div>
   <p class="map-note" id="mapNote" hidden></p>
 </section>
-<nav class="actions" aria-label="Controles de caminata">
+<nav class="actions glass" aria-label="Controles de caminata">
   <button type="button" id="start" class="primary">Iniciar caminata</button>
   <button type="button" id="pause" class="subtle" hidden>Pausar</button>
   <button type="button" id="finish" class="primary" hidden>Finalizar</button>

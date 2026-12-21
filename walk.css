@@ -46,3 +46,30 @@ dd {font-size:clamp(1rem,4.8vw,1.55rem);font-weight:780;font-variant-numeric:tab
 footer {font-size:.83rem;display:grid;gap:7px;margin-top:14px}
 a {color:var(--purple)}
 @media(max-width:460px){.shell{padding-top:12px}.intro{margin:17px 0 13px;gap:7px}.intro .muted{font-size:.88rem}.clock{min-width:100px;padding:9px 6px;border-radius:15px}.clock span{letter-spacing:.04em;font-size:.64rem}.map-head,.map-foot{padding:8px 11px}.top .subtle{font-size:.82rem}.summary-actions{flex-wrap:wrap}}
+
+/* Glass surfaces: reflected edge, translucent fill and a blurred backdrop. */
+:root {--glow-a:#d4b5ff;--glow-b:#b5d8ff;--specular:#ffffffd4;--glass-shade:#e7d9ff5c;--rim:#ffffffde;--grid:#693ab625}
+:root[data-theme=dark] {--glow-a:#4e237f;--glow-b:#212b64;--specular:#d8c4ff4d;--glass-shade:#6f45ab32;--rim:#e2caff61;--grid:#be9cff22}
+body {background:
+ radial-gradient(ellipse at 100% 12%,var(--glow-b) 0%,transparent 53%),
+ radial-gradient(ellipse at 3% 62%,var(--glow-a) 0%,transparent 57%),
+ var(--bg);background-attachment:fixed}
+.glass {border-color:var(--rim);background:linear-gradient(145deg,var(--specular) 0%,transparent 40%),linear-gradient(30deg,var(--glass-shade),transparent 75%),var(--glass);
+ -webkit-backdrop-filter:blur(18px) saturate(145%);backdrop-filter:blur(18px) saturate(145%);
+ box-shadow:inset 0 1px 0 var(--specular),inset 0 -1px 0 var(--rim),0 14px 34px var(--shadow)}
+.top .subtle,.map-foot .subtle,.summary-actions .subtle {border-color:var(--rim);background:linear-gradient(155deg,var(--specular),transparent 60%),var(--glass);box-shadow:0 4px 11px var(--shadow)}
+.primary {border-color:var(--rim);background:linear-gradient(175deg,#ffffff35,transparent 48%),var(--accent);box-shadow:inset 0 1px 0 #ffffff6e,0 5px 12px var(--shadow)}
+.map-body {position:relative;isolation:isolate}
+#map,#trace {background-color:var(--map);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px),linear-gradient(155deg,var(--glow-a),transparent 88%);background-size:28px 28px,28px 28px,100% 100%}
+.clock {position:absolute;right:12px;top:12px;z-index:405;border-radius:18px;padding:10px 14px;pointer-events:none;min-width:111px}
+.clock strong {text-shadow:0 1px 0 var(--specular)}
+.map-empty {top:52%;box-shadow:0 6px 22px var(--shadow);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.actions {padding:7px;border-radius:18px}
+@media(max-width:460px){.clock{right:8px;top:8px;padding:8px 12px}.intro{margin-bottom:16px}.map-head .status{font-size:.8rem}}
+
+button {position:relative;overflow:hidden;isolation:isolate;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button::after {content:"";position:absolute;inset:-100% -35%;pointer-events:none;opacity:0;transform:translateX(-85%) rotate(-23deg);background:linear-gradient(90deg,transparent 35%,#ffffff3b 44%,#ffffffbb 51%,#ffffff40 56%,transparent 67%);mix-blend-mode:screen}
+button:active:not(:disabled),button.glass-pressed {box-shadow:inset 0 2px 5px #341f5d3b,inset 0 -1px 1px #ffffff9c}
+button:active:not(:disabled)::after,button.glass-pressed::after {animation:glass-sweep 1.08s ease-in-out infinite}
+@keyframes glass-sweep {0%{transform:translateX(-78%) rotate(-23deg);opacity:.35}22%{opacity:.9}78%,100%{transform:translateX(78%) rotate(-23deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){button:active:not(:disabled)::after,button.glass-pressed::after {animation:none;transform:rotate(-23deg);opacity:.34}}

@@ -51,3 +51,6 @@ La portada muestra una ruta GPS y un cronómetro de tiempo activo. Los pasos se 
 Las calles se muestran con Leaflet y teselas de OpenStreetMap. El control Mostrar calles evita solicitar imágenes de la zona a OpenStreetMap sin interrumpir la captura de GPS. El modo anterior permanece disponible en sensores.html.
 
 Pruebas: `node --test tests/*.cjs`.
+
+### v2.1
+El mapa muestra la primera posición disponible como un punto con círculo de precisión, aunque todavía no sea apta para sumar distancia. Si la señal es moderada se aceptan tramos solo cuando el avance supera el margen de error y se anuncian como aproximados. Si no hubo avance medible el resultado se muestra sin distancia ni pasos, no como un cero confirmado.

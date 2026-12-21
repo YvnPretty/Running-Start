@@ -20,3 +20,19 @@ test('no traza ni suma un puente GPS entre pausa y reanudación',()=>{
  w.resume();at(1.005,13000);assert.equal(w.data.meters,m);
  assert.equal(S.segments(w.data.points).length,2);
 });
+test('GPS aproximado dibuja el inicio y filtra vaivén sin bloquear recorridos largos',()=>{
+ const S=api();const w=new S();w.resume();
+ const at=(lon,t,accuracy)=>w.accept({coords:{latitude:1,longitude:lon,accuracy},timestamp:t},t);
+ assert.equal(at(1,1000,50).state,'anchor');
+ assert.equal(at(1.0001,12000,50).state,'waiting');
+ assert.equal(w.data.meters,0);
+ assert.equal(at(1.00075,25000,52).state,'moving');
+ assert.equal(w.data.coarse,true);
+ assert.equal(at(1.00076,26000,180).state,'weak');
+});
+test('obtener un primer GPS más preciso no suma un salto ficticio',()=>{
+ const S=api();const w=new S();w.resume();
+ const at=(lon,t,accuracy)=>w.accept({coords:{latitude:1,longitude:lon,accuracy},timestamp:t},t);
+ at(1,1000,55);assert.equal(at(1.0003,4000,8).state,'anchor');
+ assert.equal(w.data.meters,0);assert.equal(S.segments(w.data.points).length,2);
+});

@@ -2,8 +2,8 @@
 class WalkSession {
   constructor(clock=()=>performance.now()){
     this.clock=clock;
-    this.filter=new RouteFilter();
-    this.data={meters:0,seconds:0,points:[],startedAt:new Date().toISOString()};
+    this.filter=new RouteFilter(65);
+    this.data={meters:0,coarse:false,seconds:0,points:[],startedAt:new Date().toISOString()};
     this.since=null;
     this.finished=false;
   }
@@ -23,6 +23,7 @@ class WalkSession {
     if(result.point){
       this.data.points.push(result.point);
       this.data.meters+=result.meters||0;
+      if(result.coarse)this.data.coarse=true;
     }
     return result;
   }

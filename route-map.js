@@ -3,7 +3,7 @@ function routeMap(){
   const node=document.getElementById('map'), trace=document.getElementById('trace');
   const empty=document.getElementById('mapEmpty'), note=document.getElementById('mapNote');
   const streets=document.getElementById('streets');
-  let map,tiles,line,start,end,points=[],follow=true;
+  let map,tiles,line,start,end,fix,area,shown=false,points=[],follow=true;
   function setup(){
     if(map||!window.L)return;
     map=L.map(node,{scrollWheelZoom:false}).setView([23.6,-102.5],5);
@@ -17,7 +17,8 @@ function routeMap(){
   }
   function message(text){note.textContent=text;note.hidden=!text}
   function center(){
-    if(!map||!points.length)return;
+    if(!map)return;
+    if(!points.length){if(fix)map.setView(fix.getLatLng(),16,{animate:false});return}
     if(points.length===1)map.setView(points[0],17,{animate:false});
     else map.fitBounds(L.latLngBounds(points),{maxZoom:18,padding:[35,35],animate:false});
   }
@@ -45,10 +46,10 @@ function routeMap(){
   function paint(records){
     const segments=WalkSession.segments(records);
     points=segments.flat();
-    document.getElementById('center').disabled=!points.length||!window.L;
-    empty.hidden=!!points.length;setup();
+    document.getElementById('center').disabled=(!points.length&&!fix)||!window.L;
+    empty.hidden=!!points.length||!!fix;setup();
     if(!map){streets.disabled=true;message('Mapa de calles no disponible.');fallback(segments);return}
-    const show=streets.checked&&points.length>0;
+    const show=streets.checked&&(points.length>0||!!fix);
     if(!show&&map.hasLayer(tiles))map.removeLayer(tiles);
     line.setLatLngs(segments);
     if(start)start.remove();if(end)end.remove();
@@ -61,5 +62,21 @@ function routeMap(){
     if(!show)message('');
   }
   document.getElementById('center').onclick=()=>{follow=true;center()};
-  return {paint,recenter:()=>{follow=true;center()}};
+  function position(p){
+    if(!map||![p.latitude,p.longitude,p.accuracy].every(Number.isFinite)||
+      Math.abs(p.latitude)>90||Math.abs(p.longitude)>180||p.accuracy<=0)return;
+    const xy=[p.latitude,p.longitude];
+    if(!fix){
+      area=L.circle(xy,{radius:Math.min(p.accuracy,1500),color:'#4b6dcc',fillOpacity:.1,weight:1}).addTo(map);
+      fix=L.circleMarker(xy,{radius:6,color:'#fff',weight:2,fillColor:'#4b6dcc',fillOpacity:1}).addTo(map);
+    }else{
+      fix.setLatLng(xy);area.setLatLng(xy).setRadius(Math.min(p.accuracy,1500));
+    }
+    empty.hidden=true;
+    document.getElementById('center').disabled=false;
+    if(!shown&&follow){map.setView(xy,16,{animate:false});shown=true}
+    if(streets.checked&&!map.hasLayer(tiles))tiles.addTo(map);
+  }
+  function clearFix(){if(fix)fix.remove();if(area)area.remove();fix=null;area=null;shown=false}
+  return {paint,position,clearFix,recenter:()=>{follow=true;center()}};
 }

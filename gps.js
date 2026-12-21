@@ -1,7 +1,7 @@
 'use strict';
 // Anchor against accumulated displacement, not every GPS wobble.
 class RouteFilter {
-  constructor(){this.reset()}
+  constructor(maxAccuracy=25){this.maxAccuracy=maxAccuracy;this.reset()}
   reset(){this.anchor=null;this.lastFix=null}
   static distance(a,b){
     const r=Math.PI/180;
@@ -10,7 +10,7 @@ class RouteFilter {
     return 12742000*Math.atan2(Math.sqrt(n),Math.sqrt(1-n));
   }
   sample(p,now=Date.now()){
-    if(![p.lat,p.lon,p.accuracy,p.time].every(Number.isFinite)||Math.abs(p.lat)>90||Math.abs(p.lon)>180||p.accuracy<=0||p.accuracy>25||now-p.time>15000||p.time-now>5000)
+    if(![p.lat,p.lon,p.accuracy,p.time].every(Number.isFinite)||Math.abs(p.lat)>90||Math.abs(p.lon)>180||p.accuracy<=0||p.accuracy>this.maxAccuracy||now-p.time>15000||p.time-now>5000)
       return {state:'weak'};
     if(this.lastFix&&p.time<=this.lastFix.time)return {state:'duplicate'};
     if(this.lastFix&&p.time-this.lastFix.time>30000)this.reset();
@@ -23,8 +23,15 @@ class RouteFilter {
     if(delta>7*dt+Math.max(4,(p.accuracy+this.lastFix.accuracy)*.6))return {state:'jump'};
     this.lastFix=p;
     const meters=RouteFilter.distance(this.anchor,p);
-    if(meters<Math.max(4,(p.accuracy+this.anchor.accuracy)*.65))return {state:'waiting'};
+    const noisy=Math.max(p.accuracy,this.anchor.accuracy);
+    if(noisy>25&&p.accuracy*2<this.anchor.accuracy&&meters<=this.anchor.accuracy){
+      this.anchor=p;
+      return {state:'anchor',point:{...p,break:true}};
+    }
+    const minimum=Math.max(4,(p.accuracy+this.anchor.accuracy)*.65,noisy>25?noisy:0);
+    if(meters<minimum)return {state:'waiting'};
+    const coarse=noisy>25;
     this.anchor=p;
-    return {state:'moving',meters,point:p};
+    return {state:'moving',meters,point:p,coarse};
   }
 }
