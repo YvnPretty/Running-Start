@@ -1,0 +1,27 @@
+.entry {position:fixed;z-index:900;inset:0;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 70% 18%,var(--glow-a),transparent 66%),var(--bg);overflow:auto}
+.entry-card {max-width:440px;width:100%;padding:clamp(20px,6vw,38px)}
+.entry-card h1 {margin:8px 0 14px}
+.entry-card form {display:grid;gap:11px}
+.entry-card input,.race-controls select {min-height:44px;border:1px solid var(--rim);border-radius:11px;padding:8px 11px;background:var(--bg);color:var(--ink);font:inherit}
+.entry-card input {min-width:0;width:100%}
+.entry-flag {display:grid;grid-template-columns:repeat(2,12px);gap:2px;width:max-content;border:3px solid var(--rim);border-radius:6px;padding:3px;margin-bottom:16px;transform:rotate(-8deg)}
+.entry-flag i {width:12px;height:12px;background:var(--accent);border-radius:1px}
+.entry-flag i:nth-child(2),.entry-flag i:nth-child(3) {opacity:.25}
+.entry #boot {padding-top:8px;border-top:2px solid var(--accent)}
+.race-panel {padding:15px;margin-bottom:14px}
+.race-head,.race-controls {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+.race-head {justify-content:space-between}
+.racer,.race-live {background:var(--bg);border:1px solid var(--rim);border-radius:10px;padding:6px 10px;font-size:.83rem;color:var(--purple);font-weight:760}
+.race-controls {margin-top:9px}
+.race-list,.race-board {display:grid;gap:6px;margin:9px 0;padding:0;list-style:none}
+.race-list li,.race-board li {display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border-radius:10px;padding:8px 10px}
+.race-board li {font-size:.9rem}
+.race-board li span {color:var(--muted);text-align:right}
+.race-count {position:absolute;inset:0;z-index:420;pointer-events:none;display:grid;place-items:center;font-weight:900;color:var(--on);font-size:clamp(4rem,18vw,9rem);text-shadow:0 2px 7px var(--shadow)}
+.race-count::before {content:"";position:absolute;width:1.45em;height:1.45em;z-index:-1;border-radius:35%;background:var(--accent);box-shadow:0 0 0 8px var(--glass),0 10px 30px var(--shadow)}
+.race-live {position:absolute;z-index:407;right:12px;top:84px}
+.race-result {margin:8px 0;color:var(--purple);font-weight:750}
+.race-hidden,.immersive .race-panel {display:none!important}
+@media(max-width:460px){.race-live{top:69px;right:8px}.entry-card h1{font-size:2.15rem}}
+.back-lobby {margin:0 0 12px}
+.immersive .back-lobby {display:none}
