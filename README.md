@@ -60,3 +60,6 @@ El trazo punteado y la distancia usan filtros distintos. La línea punteada refl
 
 ### v2.3
 Para caminatas cortas, tres avances consecutivos y coherentes pueden estimar un tramo que aún está por debajo del umbral principal. Se marca como aproximado en el resumen y en `coarse`; un punto aislado o el vaivén del GPS no confirman distancia.
+
+### Vista completa v2.5
+Al iniciar, el mapa usa todo el espacio disponible del navegador, con cronómetro y controles a la vista. Reducir y Ampliar alternan el diseño sin detener el GPS. Finalizar vuelve al resumen. Safari puede mantener visible su propia barra.

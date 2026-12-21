@@ -104,3 +104,26 @@ button:active:not(:disabled)::after,button.glass-pressed::after {animation:glass
 :root[data-theme=dark] .route-fix {fill:#80bfff}
 :root[data-theme=dark] .route-end {fill:#94f2c7}
 :root[data-theme=dark] .dash {border-color:#8ac5e1}
+
+/* Full viewport for an active walk; works without iOS Fullscreen API. */
+.map-buttons {display:flex;flex-wrap:wrap;gap:6px}
+body.immersive {overflow:hidden}
+.immersive .top,.immersive .intro,.immersive footer {display:none}
+.immersive .map-card {
+ position:fixed;inset:0;z-index:600;width:100%;height:100vh;height:100dvh;
+ box-sizing:border-box;border:0;border-radius:0;background:var(--bg);box-shadow:none;
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto auto;
+ padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+}
+.immersive .map-body {min-height:0}
+.immersive #map,.immersive #trace {height:100%}
+.immersive .actions {margin:4px 12px 8px}
+.immersive .map-note {padding-bottom:5px}
+.immersive .map-head,.immersive .map-foot {background:var(--glass)}
+.immersive .map-buttons button {font-size:.84rem}
+@media(max-height:430px){
+ .immersive .map-head,.immersive .map-foot {padding-block:4px}
+ .immersive .map-note {padding-bottom:2px;font-size:.76rem}
+ .immersive .actions {margin:2px 8px 4px;padding:3px}
+ .immersive .clock {top:6px;right:6px;padding:5px 10px}
+}

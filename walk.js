@@ -2,7 +2,7 @@
 const byId=id=>document.getElementById(id),key='running-walk-v2',ui=routeMap();
 const {start,pause,finish,summary,clock,status,streets,stepLength,download,clear}=Object.fromEntries(
   ['start','pause','finish','summary','clock','status','streets','stepLength','download','clear'].map(id=>[id,byId(id)]));
-let walk,saved,watch=null,token=0,wake=null,autoPaused=false,lastFixAt=0,watchStarted=0,retried=false,pullAt=0,pullBusy=false;
+let walk,saved,watch=null,token=0,wake=null,autoPaused=false,focusMap=false,lastFixAt=0,watchStarted=0,retried=false,pullAt=0,pullBusy=false;
 try{
   saved=JSON.parse(localStorage.getItem(key));
   if(saved&&(!Array.isArray(saved.points)||!Number.isFinite(saved.seconds)||!Number.isFinite(saved.meters)))saved=null;
@@ -16,12 +16,25 @@ function paused(){return walk&&!walk.finished&&!walk.active}
 function redraw(data){
   ui.paint(data?.points||[],data?.trace||[]);
 }
+function syncMapView(open){
+  const full=Boolean(open&&focusMap);
+  const mapCard=byId('mapCard'), actions=byId('walkControls'), mapSize=byId('mapSize');
+  mapSize.hidden=!open;
+  mapSize.textContent=full?'Reducir mapa':'Ampliar mapa';
+  mapSize.setAttribute('aria-pressed',String(full));
+  if(full===document.body.classList.contains('immersive'))return;
+  document.body.classList.toggle('immersive',full);
+  (full?mapCard:byId('controlsHome')).append(actions);
+  window.requestAnimationFrame(()=>ui.resize());
+}
+byId('mapSize').onclick=()=>{focusMap=!focusMap;syncMapView(walk&&!walk.finished)};
 function render(){
   const open=walk&&!walk.finished, data=open?null:saved;
   start.hidden=!!open;pause.hidden=!open;finish.hidden=!open;
   pause.textContent=paused()?'Reanudar':'Pausar';
   clock.textContent=WalkSession.time(walk?walk.elapsed():saved?.seconds||0);
   summary.hidden=!data;
+  syncMapView(open);
   redraw(walk?.data||saved);
   if(!data)return;
   const steps=WalkSession.steps(data.meters,Number(stepLength.value));
@@ -82,7 +95,7 @@ function beginCapture(restart=false){
 start.onclick=()=>{
   if(!window.isSecureContext||!navigator.geolocation){say('Abre la página por HTTPS en Safari o Chrome.');return}
   if(saved&&!confirm('¿Reemplazar la última caminata?'))return;
-  ui.clearFix();walk=new WalkSession();walk.resume();ui.recenter();render();save(walk.snapshot());beginCapture();
+  ui.clearFix();focusMap=true;walk=new WalkSession();walk.resume();ui.recenter();render();save(walk.snapshot());beginCapture();
 };
 pause.onclick=()=>{
   if(!walk||walk.finished)return;

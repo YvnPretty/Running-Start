@@ -83,5 +83,10 @@ function routeMap(){
     if(streets.checked&&!map.hasLayer(tiles))tiles.addTo(map);
   }
   function clearFix(){if(fix)fix.remove();if(area)area.remove();fix=null;area=null;shown=false}
-  return {paint,position,clearFix,recenter:()=>{follow=true;center()}};
+  function resize(){
+    if(!map)return;
+    map.invalidateSize({animate:false,pan:false});
+    if(follow)center();
+  }
+  return {paint,position,clearFix,resize,recenter:()=>{follow=true;center()}};
 }
