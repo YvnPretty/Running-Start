@@ -1,0 +1,22 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+function api(){
+ const c={performance:{now:()=>0}};
+ vm.runInNewContext(fs.readFileSync('gps.js','utf8')+fs.readFileSync('session.js','utf8')+'\nthis.S=WalkSession;',c);
+ return c.S;
+}
+test('cronómetro cuenta caminata, excluye pausas y no cambia tras terminar',()=>{
+ const S=api();let t=0;const w=new S(()=>t);
+ w.resume();t=4200;w.pause();t=15000;assert.equal(S.time(w.elapsed()),'00:00:04');
+ w.resume();t=17000;w.finish();t=30000;assert.equal(S.time(w.elapsed()),'00:00:06');
+});
+test('pasos vienen de distancia y longitud elegida',()=>{
+ const S=api();assert.equal(S.steps(105,70),150);assert.equal(S.steps(105,75),140);
+ assert.equal(S.steps(0,70),null);assert.equal(S.steps(100,0),null);
+});
+test('no traza ni suma un puente GPS entre pausa y reanudación',()=>{
+ const S=api();const w=new S();const at=(lon,t)=>w.accept({coords:{latitude:1,longitude:lon,accuracy:4},timestamp:t},t);
+ w.resume();at(1,1000);at(1.00006,8000);const m=w.data.meters;assert(m>6);
+ w.pause();assert.equal(at(1.004,10000).state,'paused');
+ w.resume();at(1.005,13000);assert.equal(w.data.meters,m);
+ assert.equal(S.segments(w.data.points).length,2);
+});

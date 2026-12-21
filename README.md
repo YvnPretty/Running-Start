@@ -43,3 +43,11 @@ La web no lee Apple Salud, Health Connect ni sus contadores de pasos. El conteo 
 - El GPS descarta señal por encima de ±25 m, datos viejos y saltos incompatibles con una caminata. No une tramos separados por una pausa o falta de señal. Los recorridos muy cortos pueden quedar debajo del margen de error.
 - El modo Solo GPS funciona sin permiso de movimiento y deja los pasos sin estimación.
 - Para una prueba útil: espera GPS listo al aire libre, camina 20 pasos manualmente contados para revisar el acelerómetro y usa un tramo de 50–100 m para revisar distancia GPS.
+
+## Mapa y resumen v2
+
+La portada muestra una ruta GPS y un cronómetro de tiempo activo. Los pasos se estiman al terminar: distancia GPS ÷ largo de un paso (70 cm ajustables), no mediante podómetro. Las pausas y el tiempo con la página oculta no se incluyen. Mantén la pantalla encendida mientras caminas. La app conserva solo la última caminata en el navegador, con exportación JSON y borrado.
+
+Las calles se muestran con Leaflet y teselas de OpenStreetMap. El control Mostrar calles evita solicitar imágenes de la zona a OpenStreetMap sin interrumpir la captura de GPS. El modo anterior permanece disponible en sensores.html.
+
+Pruebas: `node --test tests/*.cjs`.

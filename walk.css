@@ -1,0 +1,48 @@
+:root {font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color-scheme:light;
+ --bg:#f3f1fa;--ink:#211833;--muted:#5d536e;--glass:#ffffffad;--border:#fff;--purple:#5d32ab;--accent:#732fe2;--on:#fff;--mesh:#d9c8fa;--map:#e9e4f5;--shadow:#37265c14}
+:root[data-theme=dark] {color-scheme:dark;--bg:#131024;--ink:#f6f0ff;--muted:#c5b9d7;--glass:#27203bc2;--border:#a691ce45;--purple:#d9baff;--accent:#c6a0ff;--on:#251337;--mesh:#43265a;--map:#211b35;--shadow:#0005}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body {margin:0;color:var(--ink);background:radial-gradient(ellipse at 92% 0,var(--mesh),transparent 52%),var(--bg);min-height:100dvh}
+.shell {max-width:970px;margin:auto;padding:20px clamp(14px,4vw,34px) 28px}
+.top,.intro,.brand,.map-head,.map-foot,.actions,.summary-actions {display:flex;align-items:center;gap:12px}
+.top,.intro,.map-head,.map-foot {justify-content:space-between}
+.brand {font-weight:790}
+.logo {display:grid;place-items:center;width:40px;height:40px;border-radius:13px;background:var(--accent);color:var(--on)}
+.logo svg {width:27px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:2.5;fill:none}
+.glass {background:var(--glass);border:1px solid var(--border);border-radius:22px;box-shadow:0 12px 34px var(--shadow);backdrop-filter:blur(16px)}
+.intro {margin:24px 0 20px;align-items:end}
+.kicker,.clock span {font-size:.73rem;font-weight:850;letter-spacing:.1em;color:var(--purple)}
+h1,h2,p,dl,dd {margin:0}
+h1 {font-size:clamp(1.8rem,6vw,3.2rem);letter-spacing:-.05em;line-height:1.06;margin:5px 0 8px}
+h2 {font-size:1.05rem}
+.muted,footer {color:var(--muted);line-height:1.45}
+.clock {min-width:125px;padding:10px 14px;text-align:center;flex-shrink:0}
+.clock strong {display:block;font-size:clamp(1.3rem,4vw,2.1rem);line-height:1.15;font-variant-numeric:tabular-nums}
+.map-card {position:relative;overflow:hidden}
+.map-head,.map-foot {padding:11px 15px;flex-wrap:wrap}
+.status {font-size:.84rem;color:var(--purple);font-weight:680}
+#map,#trace {width:100%;height:clamp(295px,48vh,510px);display:block;background:var(--map)}
+#trace {color:var(--accent)}
+.map-empty {position:absolute;top:48%;left:50%;transform:translate(-50%,-50%);border-radius:15px;padding:12px 16px;background:var(--glass);border:1px solid var(--border);backdrop-filter:blur(12px);font-weight:650;text-align:center;pointer-events:none;z-index:401;max-width:86%;width:max-content}
+.map-note {padding:0 15px 12px;color:var(--muted);font-size:.84rem}
+:root[data-theme=dark] .leaflet-tile-pane {filter:brightness(.8) saturate(.75)}
+.map-foot label {display:flex;align-items:center;gap:7px;font-size:.86rem;min-height:42px}
+input[type=checkbox] {accent-color:var(--accent);width:18px;height:18px}
+button,input {font:inherit}
+button {border:1px solid var(--border);border-radius:13px;padding:9px 13px;color:var(--ink);background:var(--glass);font-weight:690;min-height:44px;cursor:pointer}
+button:disabled {opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,a:focus-visible {outline:3px solid var(--accent);outline-offset:3px}
+.primary {background:var(--accent);border-color:var(--accent);color:var(--on)}
+.actions {margin:14px 0;flex-wrap:wrap}
+.actions button {flex:1;font-size:1rem}
+.summary {padding:16px;margin-top:16px}
+.metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.metrics div {border-radius:12px;background:var(--bg);padding:10px 8px}
+dt {color:var(--muted);font-size:.79rem}
+dd {font-size:clamp(1rem,4.8vw,1.55rem);font-weight:780;font-variant-numeric:tabular-nums}
+.options {margin:12px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.options input {width:84px;padding:7px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--ink)}
+footer {font-size:.83rem;display:grid;gap:7px;margin-top:14px}
+a {color:var(--purple)}
+@media(max-width:460px){.shell{padding-top:12px}.intro{margin:17px 0 13px;gap:7px}.intro .muted{font-size:.88rem}.clock{min-width:100px;padding:9px 6px;border-radius:15px}.clock span{letter-spacing:.04em;font-size:.64rem}.map-head,.map-foot{padding:8px 11px}.top .subtle{font-size:.82rem}.summary-actions{flex-wrap:wrap}}
