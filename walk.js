@@ -2,7 +2,7 @@
 const byId=id=>document.getElementById(id),key='running-walk-v2',ui=routeMap();
 const {start,pause,finish,summary,clock,status,streets,stepLength,download,clear}=Object.fromEntries(
   ['start','pause','finish','summary','clock','status','streets','stepLength','download','clear'].map(id=>[id,byId(id)]));
-let walk,saved,watch=null,token=0,wake=null,autoPaused=false,lastFixAt=0,watchStarted=0,retried=false;
+let walk,saved,watch=null,token=0,wake=null,autoPaused=false,lastFixAt=0,watchStarted=0,retried=false,pullAt=0,pullBusy=false;
 try{
   saved=JSON.parse(localStorage.getItem(key));
   if(saved&&(!Array.isArray(saved.points)||!Number.isFinite(saved.seconds)||!Number.isFinite(saved.meters)))saved=null;
@@ -13,19 +13,22 @@ const say=text=>{if(status.textContent!==text)status.textContent=text};
 const distance=m=>m<1000?Math.round(m)+' m':(m/1000).toFixed(2)+' km';
 function save(data){try{localStorage.setItem(key,JSON.stringify(data))}catch{say('No se pudo guardar en este navegador.')}}
 function paused(){return walk&&!walk.finished&&!walk.active}
+function redraw(data){
+  ui.paint(data?.points||[],data?.trace||[]);
+}
 function render(){
   const open=walk&&!walk.finished, data=open?null:saved;
   start.hidden=!!open;pause.hidden=!open;finish.hidden=!open;
   pause.textContent=paused()?'Reanudar':'Pausar';
   clock.textContent=WalkSession.time(walk?walk.elapsed():saved?.seconds||0);
   summary.hidden=!data;
-  ui.paint((walk?.data||saved)?.points||[]);
+  redraw(walk?.data||saved);
   if(!data)return;
   const steps=WalkSession.steps(data.meters,Number(stepLength.value));
   byId('distance').textContent=data.meters>0?(data.coarse?'≈ ':'')+distance(data.meters):'—';
   byId('steps').textContent=steps===null?'—':'≈ '+steps.toLocaleString('es-MX');
   byId('duration').textContent=WalkSession.time(data.seconds);
-  byId('quality').textContent=data.meters>0?(data.coarse?'Parte del recorrido tuvo señal GPS imprecisa. La distancia y los pasos son aproximados.':'Pasos estimados con la distancia GPS y el largo de un paso.'):(data.points.length?'Se obtuvo ubicación, pero el desplazamiento fue menor que el margen de error del GPS.':'No se obtuvo una ubicación válida. Revisa el permiso y activa Ubicación precisa.');
+  byId('quality').textContent=data.meters>0?(data.coarse?'Parte del recorrido tuvo señal GPS imprecisa. La distancia y los pasos son aproximados.':'Pasos estimados con la distancia GPS y el largo de un paso.'):(data.fixes>0||data.points.length?'Hubo ubicación, pero no se pudo confirmar distancia ni calcular pasos.':'No se obtuvo una ubicación válida. Revisa el permiso y activa Ubicación precisa.');
 }
 async function screenLock(id){
   try{
@@ -38,28 +41,41 @@ async function screenLock(id){
 function stopCapture(){
   token++;
   if(watch!==null)navigator.geolocation.clearWatch(watch);
-  watch=null;
+  watch=null;pullBusy=false;
   if(wake){wake.release().catch(()=>{});wake=null}
+}
+const gpsOptions={enableHighAccuracy:true,maximumAge:0,timeout:15000};
+function onPosition(p,id){
+  if(id!==token||document.hidden||!walk?.active)return;
+  const r=walk.accept(p);
+  if(r.state==='stale'||r.state==='duplicate')return;
+  lastFixAt=Date.now();
+  ui.position(p.coords);
+  const accuracy=' (±'+Math.round(p.coords.accuracy)+' m)';
+  const visible=walk.data.trace.some((point,index)=>index>0&&!point.break);
+  const labels={weak:'Ubicación aproximada',anchor:'Ubicación lista',waiting:'Esperando desplazamiento',moving:'Trazando recorrido',jump:'Lectura irregular'};
+  const label=visible&&r.state!=='moving'?(walk.data.meters>0?'Trazando recorrido':'Trazo aproximado · distancia sin confirmar'):labels[r.state];
+  if(label)say(label+accuracy);
+  if(r.point||r.traceAdded){redraw(walk.data);save(walk.snapshot())}
+}
+function refreshPosition(){
+  const id=token;pullBusy=true;pullAt=Date.now();
+  try{navigator.geolocation.getCurrentPosition(p=>{
+    if(id===token)pullBusy=false;
+    onPosition(p,id);
+  },()=>{if(id===token)pullBusy=false},{...gpsOptions,timeout:8000})}
+  catch{pullBusy=false}
 }
 function beginCapture(restart=false){
   const id=++token;
-  watchStarted=Date.now();lastFixAt=0;if(!restart)retried=false;
+  watchStarted=Date.now();lastFixAt=0;pullAt=0;if(!restart)retried=false;
   say(restart?'Reconectando GPS…':'Buscando señal GPS…');
   try{
-    watch=navigator.geolocation.watchPosition(p=>{
-      if(id!==token||document.hidden||!walk?.active)return;
-      lastFixAt=Date.now();
-      const accuracy=Number.isFinite(p.coords.accuracy)?' (±'+Math.round(p.coords.accuracy)+' m)':'';
-      if(lastFixAt-p.timestamp<=15000)ui.position(p.coords);
-      const r=walk.accept(p);
-      const labels={weak:'Ubicación aproximada · no sumando distancia',anchor:'GPS listo',waiting:'GPS listo',moving:'Trazando recorrido',jump:'Lectura GPS descartada'};
-      if(labels[r.state])say(labels[r.state]+accuracy);
-      if(r.point){ui.paint(walk.data.points);save(walk.snapshot())}
-    },e=>{
+    watch=navigator.geolocation.watchPosition(p=>onPosition(p,id),e=>{
       if(id!==token)return;
       if(e.code===1){stopCapture();walk.pause();say('Ubicación bloqueada · permítela para este sitio y toca Reanudar.');render()}
       else say('GPS sin respuesta · mantén Safari abierto y sal a un lugar despejado.');
-    },{enableHighAccuracy:true,maximumAge:0,timeout:15000});
+    },gpsOptions);
     screenLock(id);
   }catch{stopCapture();walk.pause();say('No se pudo iniciar el GPS.');render()}
 }
@@ -89,8 +105,9 @@ setInterval(()=>{
   if(walk?.active){
     clock.textContent=WalkSession.time(walk.elapsed());save(walk.snapshot());
     const gap=Date.now()-(lastFixAt||watchStarted);
-    if(!retried&&gap>20000){retried=true;stopCapture();beginCapture(true)}
-    else if(gap>16000)say(lastFixAt?'GPS dejó de actualizar · espera señal al aire libre.':'Esperando ubicación · abre en Safari y habilita Ubicación precisa.');
+    if(lastFixAt&&gap>6000&&!pullBusy&&Date.now()-pullAt>6500)refreshPosition();
+    if(!retried&&gap>20000&&!pullBusy){retried=true;stopCapture();beginCapture(true)}
+    else if(gap>14000)say(lastFixAt?'GPS no está enviando más puntos · mantén la página visible.':'Esperando ubicación · abre en Safari y habilita Ubicación precisa.');
   }
 },1000);
 streets.onchange=()=>{try{localStorage.setItem('running-streets',streets.checked?'on':'off')}catch{};render()};

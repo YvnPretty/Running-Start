@@ -73,3 +73,4 @@ button:active:not(:disabled),button.glass-pressed {box-shadow:inset 0 2px 5px #3
 button:active:not(:disabled)::after,button.glass-pressed::after {animation:glass-sweep 1.08s ease-in-out infinite}
 @keyframes glass-sweep {0%{transform:translateX(-78%) rotate(-23deg);opacity:.35}22%{opacity:.9}78%,100%{transform:translateX(78%) rotate(-23deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){button:active:not(:disabled)::after,button.glass-pressed::after {animation:none;transform:rotate(-23deg);opacity:.34}}
+.dash {display:inline-block;width:24px;border-top:3px dashed #a578ff;vertical-align:middle;margin-right:5px}

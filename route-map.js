@@ -3,10 +3,11 @@ function routeMap(){
   const node=document.getElementById('map'), trace=document.getElementById('trace');
   const empty=document.getElementById('mapEmpty'), note=document.getElementById('mapNote');
   const streets=document.getElementById('streets');
-  let map,tiles,line,start,end,fix,area,shown=false,points=[],follow=true;
+  let map,tiles,line,rough,start,end,fix,area,shown=false,points=[],follow=true;
   function setup(){
     if(map||!window.L)return;
     map=L.map(node,{scrollWheelZoom:false}).setView([23.6,-102.5],5);
+    rough=L.polyline([],{color:'#a578ff',weight:5,dashArray:'7 8',opacity:.9}).addTo(map);
     line=L.polyline([],{color:'#783bea',weight:6,opacity:.94}).addTo(map);
     tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
       maxNativeZoom:19,maxZoom:20,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
@@ -22,7 +23,7 @@ function routeMap(){
     if(points.length===1)map.setView(points[0],17,{animate:false});
     else map.fitBounds(L.latLngBounds(points),{maxZoom:18,padding:[35,35],animate:false});
   }
-  function fallback(segments){
+  function fallback(segments,approximate){
     node.hidden=true;trace.hidden=false;
     trace.replaceChildren();
     if(!points.length)return;
@@ -35,7 +36,7 @@ function routeMap(){
     const xy=()=>{const [x,y]=coords[i++];return [300+(x-(hiX+loX)/2)*scale,150+(y-(hiY+loY)/2)*scale]};
     const path=document.createElementNS('http://www.w3.org/2000/svg','path');
     const d=segments.map(s=>s.map((_,j)=>(j?'L':'M')+xy().join(' ')).join(' ')).join(' ');
-    Object.entries({d,fill:'none',stroke:'currentColor','stroke-width':5,'stroke-linecap':'round'}).forEach(([k,v])=>path.setAttribute(k,v));
+    Object.entries({d,fill:'none',stroke:'currentColor','stroke-width':5,'stroke-linecap':'round','stroke-dasharray':approximate?'6 7':'none'}).forEach(([k,v])=>path.setAttribute(k,v));
     trace.append(path);
     for(const k of new Set([0,coords.length-1])){
       i=k;const [cx,cy]=xy(),dot=document.createElementNS('http://www.w3.org/2000/svg','circle');
@@ -43,15 +44,19 @@ function routeMap(){
       trace.append(dot);
     }
   }
-  function paint(records){
+  function paint(records,display=[]){
     const segments=WalkSession.segments(records);
-    points=segments.flat();
+    const visual=WalkSession.segments(display);
+    const view=visual.length?visual:segments;
+    points=(visual.length?visual:segments).flat();
+    const dashed=visual.some(s=>s.length>1);
+    document.getElementById('legend').hidden=!dashed;
     document.getElementById('center').disabled=(!points.length&&!fix)||!window.L;
     empty.hidden=!!points.length||!!fix;setup();
-    if(!map){streets.disabled=true;message('Mapa de calles no disponible.');fallback(segments);return}
+    if(!map){streets.disabled=true;message('Mapa de calles no disponible.');fallback(view,dashed);return}
     const show=streets.checked&&(points.length>0||!!fix);
     if(!show&&map.hasLayer(tiles))map.removeLayer(tiles);
-    line.setLatLngs(segments);
+    rough.setLatLngs(visual);line.setLatLngs(segments);
     if(start)start.remove();if(end)end.remove();
     if(points.length){
       start=L.circleMarker(points[0],{radius:6,color:'#fff',weight:2,fillColor:'#069675',fillOpacity:1}).addTo(map).bindTooltip('Inicio');

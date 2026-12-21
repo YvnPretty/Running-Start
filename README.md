@@ -54,3 +54,6 @@ Pruebas: `node --test tests/*.cjs`.
 
 ### v2.1
 El mapa muestra la primera posición disponible como un punto con círculo de precisión, aunque todavía no sea apta para sumar distancia. Si la señal es moderada se aceptan tramos solo cuando el avance supera el margen de error y se anuncian como aproximados. Si no hubo avance medible el resultado se muestra sin distancia ni pasos, no como un cero confirmado.
+
+### v2.2
+El trazo punteado y la distancia usan filtros distintos. La línea punteada refleja posiciones aproximadas sin convertirlas automáticamente en metros o pasos. Si el seguimiento queda quieto tras la primera posición, se solicita una lectura fresca, sin continuar en segundo plano.

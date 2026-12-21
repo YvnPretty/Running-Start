@@ -36,3 +36,18 @@ test('obtener un primer GPS más preciso no suma un salto ficticio',()=>{
  at(1,1000,55);assert.equal(at(1.0003,4000,8).state,'anchor');
  assert.equal(w.data.meters,0);assert.equal(S.segments(w.data.points).length,2);
 });
+test('traza desplazamiento corto aunque todavía no permita calcular distancia',()=>{
+ const S=api(),w=new S();w.resume();
+ const at=(lon,t)=>w.accept({coords:{latitude:1,longitude:lon,accuracy:28},timestamp:t},t);
+ at(1,1000);assert.equal(at(1.00009,9000).traceAdded,true);
+ assert.equal(w.data.meters,0);assert.equal(w.data.trace.length,2);
+ assert.equal(at(1.00009,9000).state,'duplicate');assert.equal(w.data.fixes,2);
+});
+test('trazo no une pausas, no camina con ruido estacionario ni salta de ubicación',()=>{
+ const S=api(),w=new S();w.resume();
+ const at=(lon,t)=>w.accept({coords:{latitude:1,longitude:lon,accuracy:28},timestamp:t},t);
+ at(1,1000);assert.equal(at(1.00001,2000).traceAdded,false);
+ assert.equal(at(1.01,3000).traceAdded,false);
+ w.pause();w.resume();at(1.01,4000);
+ assert.equal(S.segments(w.data.trace).length,2);assert.equal(w.data.meters,0);
+});
