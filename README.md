@@ -35,3 +35,11 @@ Ejecutar `node --test tests/sensors.cjs`. Estas pruebas usan entradas artificial
 El permiso de movimiento se solicita desde un botón dedicado, directamente al tocarlo, antes de esperas o diálogos. Esto conserva la activación del usuario exigida por Safari. El permiso de ubicación es independiente. Los mensajes de recuperación se adaptan a iPhone/iPad y Android.
 
 La web no lee Apple Salud, Health Connect ni sus contadores de pasos. El conteo sigue siendo una estimación con el acelerómetro mientras la página está visible. Las pruebas de permisos son automatizadas; se requiere comprobar ambos dispositivos físicamente.
+
+
+## Refinamiento v1.3
+
+- El acelerómetro necesita detectar una secuencia de tres impactos plausibles antes de sumar; se acreditan los tres juntos. No es un podómetro nativo y la precisión física sigue pendiente de calibración.
+- El GPS descarta señal por encima de ±25 m, datos viejos y saltos incompatibles con una caminata. No une tramos separados por una pausa o falta de señal. Los recorridos muy cortos pueden quedar debajo del margen de error.
+- El modo Solo GPS funciona sin permiso de movimiento y deja los pasos sin estimación.
+- Para una prueba útil: espera GPS listo al aire libre, camina 20 pasos manualmente contados para revisar el acelerómetro y usa un tramo de 50–100 m para revisar distancia GPS.
