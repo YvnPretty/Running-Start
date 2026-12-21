@@ -68,3 +68,6 @@ Al iniciar, el mapa usa todo el espacio disponible del navegador, con cronómetr
 La entrada usa un alias local, no una cuenta ni una contraseña. La lista muestra las carreras disponibles y permite incorporarse después de la salida; cada participante usa su propio cronómetro. **Correr solo** no requiere el servidor. El modo compartido publica únicamente el alias, el estado, la distancia y el tiempo; la ruta permanece en el dispositivo. Los resultados se basan en GPS estimado y no están certificados.
 
 Frontend: GitHub Pages. API: servicio gratuito Render con rutas descritas en `race-server/README.md`. Las salas son temporales y se pierden si el servicio duerme o reinicia. El primer acceso puede tardar en despertar el servidor.
+
+### v3.2: alias único por carrera
+La sala rechaza el mismo alias aunque cambien las mayúsculas. El mismo navegador conserva su participación para que reabrir la página no agregue otro corredor. El alias no es una cuenta global ni prueba identidad entre dispositivos.

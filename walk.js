@@ -136,6 +136,7 @@ start.onclick=()=>{
   if(saved&&!confirm('¿Reemplazar la última caminata?'))return;
   ui.clearFix();focusMap=true;gate=true;walk=new WalkSession();
   walk.data.goal=race.goal();walk.data.racer=race.name();
+  const place=race.place();if(place){walk.data.roomCode=place.code;walk.data.playerId=place.id}
   walk.resume();ui.recenter();render();beginCapture();
 };
 pause.onclick=()=>{
@@ -185,6 +186,13 @@ download.onclick=()=>{
   const href=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:'application/json'}));
   const a=document.createElement('a');a.href=href;a.download='running-start-caminata.json';a.click();setTimeout(()=>URL.revokeObjectURL(href),1000);
 };
-window.addEventListener('raceview',()=>{render();requestAnimationFrame(()=>ui.resize())});
+window.addEventListener('raceview',()=>{
+  const place=race.place();
+  if(!walk&&place?.state==='running'&&saved&&!saved.endedAt&&saved.roomCode===place.code&&saved.playerId===place.id){
+    walk=new WalkSession();walk.data={...saved,trace:saved.trace||[],fixes:saved.fixes||0};
+    focusMap=true;say('Carrera recuperada · toca Reanudar');
+  }
+  render();requestAnimationFrame(()=>ui.resize());
+});
 if(saved)say(saved.endedAt?'Última caminata guardada':'Última caminata recuperada');
 render();

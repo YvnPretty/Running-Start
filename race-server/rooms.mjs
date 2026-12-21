@@ -15,6 +15,7 @@ const normalizeName = value => {
     reject(400, 'Escribe un alias de 2 a 24 caracteres, sin símbolos especiales.');
   return name;
 };
+const aliasKey = name => name.normalize('NFKC').toLowerCase();
 const roomCode = () => Array.from({ length: 6 }, () => CODE[randomInt(CODE.length)]).join('');
 const numberIn = (value, max) => Number.isFinite(value) && value >= 0 && value <= max;
 const strictKeys = (obj, keys) => {
@@ -43,6 +44,8 @@ export function createRooms({ now = Date.now, ttl = TTL, capacity = 500, maxPlay
     return room.players.get(id);
   }
   function addPlayer(room, name) {
+    if ([...room.players.values()].some(player => aliasKey(player.name) === aliasKey(name)))
+      reject(409, 'Ese alias ya participa en esta carrera. Usa el mismo navegador para volver o elige otro alias.');
     if (room.players.size >= maxPlayers) reject(409, 'La sala está llena.');
     const token = randomBytes(32).toString('base64url');
     const id = randomBytes(10).toString('hex');
@@ -76,9 +79,15 @@ export function createRooms({ now = Date.now, ttl = TTL, capacity = 500, maxPlay
       rooms.set(code, room);
       return addPlayer(room, name);
     },
-    join(code, body) {
+    join(code, body, token) {
       strictKeys(body, ['name']);
-      return addPlayer(lookup(code), normalizeName(body.name));
+      const room = lookup(code), name = normalizeName(body.name);
+      const id = token && room.tokens.get(token), previous = id && room.players.get(id);
+      if (previous && aliasKey(previous.name) === aliasKey(name)) {
+        room.touched = now();
+        return { token, playerId: id, room: expose(room) };
+      }
+      return addPlayer(room, name);
     },
     read(code, token) {
       const room = lookup(code);

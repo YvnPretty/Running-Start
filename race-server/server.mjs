@@ -70,7 +70,7 @@ export function createRaceServer({ rooms = createRooms(), dev = process.env.NODE
       const route = /^\/rooms\/([A-Z2-9]{6})(?:\/(join|progress))?$/i.exec(path);
       if (!route) throw new RequestError(404, 'Esa ruta no existe.');
       const code = route[1].toUpperCase(), action = route[2];
-      if (req.method === 'POST' && action === 'join') return json(res, 201, rooms.join(code, await parseBody(req)));
+      if (req.method === 'POST' && action === 'join') return json(res, 201, rooms.join(code, await parseBody(req), token));
       if (!token) throw new RequestError(401, 'Primero entra a la sala.');
       if (req.method === 'GET' && !action) return json(res, 200, rooms.read(code, token));
       if (req.method === 'POST' && action === 'progress')

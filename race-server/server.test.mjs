@@ -85,3 +85,15 @@ test('idle rooms expire and participant limits apply', () => {
   assert.throws(() => rooms.read(a.room.code, a.token), { status: 404 });
   assert.deepEqual(rooms.directory(), { rooms: [] });
 });
+test('duplicate alias is rejected; the original token can rejoin without creating another player', async t => {
+  const req=await useServer(t);
+  const a=(await req('/rooms',{body:{name:'Prettyvatt00',goal:100}})).data;
+  const p='/rooms/'+a.room.code;
+  assert.equal((await req(p+'/join',{body:{name:'  prettyVATT00  '}})).status,409);
+  const other=(await req(p+'/join',{body:{name:'Runner Friend'}})).data;
+  assert.equal((await req(p+'/join',{token:other.token,body:{name:'Prettyvatt00'}})).status,409);
+  const again=await req(p+'/join',{token:a.token,body:{name:'prettyvatt00'}});
+  assert.equal(again.data.playerId,a.playerId);
+  assert.equal(again.data.room.players.length,2);
+  assert.equal(again.data.room.players[0].name,'Prettyvatt00');
+});

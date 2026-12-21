@@ -53,11 +53,27 @@ function setupRaceLobby(){
     catch(e){state.textContent=e.message}
     finally{joining=false}
   }
-  try{$('racerName').value=localStorage.getItem('running-racer')||''}catch{}
-  login.onsubmit=e=>{
-    e.preventDefault();name=$('racerName').value.trim();if(name.length<2)return;
+  const field=$('racerName'),enter=$('enterRace');
+  const savedName=()=>{try{return localStorage.getItem('running-racer')||''}catch{return ''}};
+  field.value=savedName();
+  function entryLabel(){enter.textContent=savedName()&&field.value.trim()===savedName()?'Continuar como '+savedName():'Entrar con alias'}
+  entryLabel();field.oninput=()=>{field.setCustomValidity('');entryLabel()};
+  login.onsubmit=async e=>{
+    e.preventDefault();
+    if(joining)return;
+    name=field.value.normalize('NFC').trim().replace(/ +/g,' ');
+    if(name.length<2||name.length>24||!/^[\p{L}\p{M}\p{N} ._'’-]+$/u.test(name)){
+      field.setCustomValidity('Usa de 2 a 24 letras, números o espacios.');field.reportValidity();return;
+    }
     try{localStorage.setItem('running-racer',name)}catch{}
-    $('racer').textContent=name;entry.hidden=true;show('lobby');directory();
+    entryLabel();$('racer').textContent=name;entry.hidden=true;show('lobby');
+    joining=true;state.textContent='Buscando tu carrera…';
+    try{
+      const previous=await api.recover(name);
+      if(previous){show('room');showRoom(previous);return}
+    }catch(e){state.textContent=e.message}
+    finally{joining=false}
+    directory();
   };
   $('changeRacer').onclick=()=>{show('entry');entry.hidden=false;$('racerName').focus()};
   $('createRoom').onclick=()=>join('');
@@ -80,6 +96,7 @@ function setupRaceLobby(){
   }
   setInterval(poll,4500);
   return {goal:()=>room?.goal??soloGoal, name:()=>name, joined:()=>mode==='room'&&!!api.member,
+    place:()=>mode==='room'&&api.member?{code:api.member.code,id:api.member.id,state:room?.players.find(p=>p.id===api.member.id)?.state}:null,
     progress:(s,meters,seconds)=>{if(mode==='room'&&api.member){pending={state:s,meters,seconds,force:s==='finished'};poll()}},
-    readyToStart:()=>mode==='solo'||(mode==='room'&&!!api.member&&!room?.players.some(p=>p.id===api.member.id&&p.state==='finished'))};
+    readyToStart:()=>mode==='solo'||(mode==='room'&&!!api.member&&room?.players.some(p=>p.id===api.member.id&&p.state==='ready'))};
 }
