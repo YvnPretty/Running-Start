@@ -51,3 +51,18 @@ test('trazo no une pausas, no camina con ruido estacionario ni salta de ubicaciÃ
  w.pause();w.resume();at(1.01,4000);
  assert.equal(S.segments(w.data.trace).length,2);assert.equal(w.data.meters,0);
 });
+test('varias lecturas coherentes suman un recorrido corto como aproximado',()=>{
+ const S=api(),w=new S();w.resume();
+ const at=(lon,t)=>w.accept({coords:{latitude:1,longitude:lon,accuracy:20},timestamp:t},t);
+ at(1,1000);at(1.000035,3000);at(1.00007,5000);
+ assert.equal(w.data.meters,0);
+ assert.equal(at(1.000105,7000).state,'moving');
+ assert.equal(Math.round(w.data.meters),12);assert.equal(w.data.coarse,true);
+});
+test('regresar al origen y cambiar de direcciÃ³n no confirma avance corto',()=>{
+ const S=api(),w=new S();w.resume();
+ const at=(lat,lon,t)=>w.accept({coords:{latitude:lat,longitude:lon,accuracy:20},timestamp:t},t);
+ at(1,1,1000);at(1,1.00004,3000);at(1,1,5000);
+ at(1.00004,1,7000);at(1,1,9000);at(1,0.99996,11000);
+ assert.equal(w.data.meters,0);
+});

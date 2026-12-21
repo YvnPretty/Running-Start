@@ -2,7 +2,7 @@
 class WalkSession {
   constructor(clock=()=>performance.now()){
     this.clock=clock;
-    this.filter=new RouteFilter(65);
+    this.filter=new RouteFilter(65,true);
     this.data={meters:0,coarse:false,seconds:0,points:[],trace:[],fixes:0,startedAt:new Date().toISOString()};
     this.since=null;
     this.traceAnchor=null;

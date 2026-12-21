@@ -28,7 +28,7 @@ function render(){
   byId('distance').textContent=data.meters>0?(data.coarse?'≈ ':'')+distance(data.meters):'—';
   byId('steps').textContent=steps===null?'—':'≈ '+steps.toLocaleString('es-MX');
   byId('duration').textContent=WalkSession.time(data.seconds);
-  byId('quality').textContent=data.meters>0?(data.coarse?'Parte del recorrido tuvo señal GPS imprecisa. La distancia y los pasos son aproximados.':'Pasos estimados con la distancia GPS y el largo de un paso.'):(data.fixes>0||data.points.length?'Hubo ubicación, pero no se pudo confirmar distancia ni calcular pasos.':'No se obtuvo una ubicación válida. Revisa el permiso y activa Ubicación precisa.');
+  byId('quality').textContent=data.meters>0?(data.coarse?'La distancia y los pasos son aproximados: parte del recorrido se estimó con varias lecturas GPS.':'Pasos estimados con la distancia GPS y el largo de un paso.'):(data.fixes>0||data.points.length?'Hubo ubicación, pero no se pudo confirmar distancia ni calcular pasos.':'No se obtuvo una ubicación válida. Revisa el permiso y activa Ubicación precisa.');
 }
 async function screenLock(id){
   try{

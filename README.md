@@ -57,3 +57,6 @@ El mapa muestra la primera posición disponible como un punto con círculo de pr
 
 ### v2.2
 El trazo punteado y la distancia usan filtros distintos. La línea punteada refleja posiciones aproximadas sin convertirlas automáticamente en metros o pasos. Si el seguimiento queda quieto tras la primera posición, se solicita una lectura fresca, sin continuar en segundo plano.
+
+### v2.3
+Para caminatas cortas, tres avances consecutivos y coherentes pueden estimar un tramo que aún está por debajo del umbral principal. Se marca como aproximado en el resumen y en `coarse`; un punto aislado o el vaivén del GPS no confirman distancia.
