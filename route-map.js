@@ -7,8 +7,8 @@ function routeMap(){
   function setup(){
     if(map||!window.L)return;
     map=L.map(node,{scrollWheelZoom:false}).setView([23.6,-102.5],5);
-    rough=L.polyline([],{color:'#a578ff',weight:5,dashArray:'7 8',opacity:.9}).addTo(map);
-    line=L.polyline([],{color:'#783bea',weight:6,opacity:.94}).addTo(map);
+    rough=L.polyline([],{className:'route-estimate',color:'#a578ff',weight:5,dashArray:'7 8',opacity:.9}).addTo(map);
+    line=L.polyline([],{className:'route-measured',color:'#783bea',weight:6,opacity:.94}).addTo(map);
     tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
       maxNativeZoom:19,maxZoom:20,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     });
@@ -60,7 +60,7 @@ function routeMap(){
     if(start)start.remove();if(end)end.remove();
     if(points.length){
       start=L.circleMarker(points[0],{radius:6,color:'#fff',weight:2,fillColor:'#069675',fillOpacity:1}).addTo(map).bindTooltip('Inicio');
-      if(points.length>1)end=L.circleMarker(points.at(-1),{radius:7,color:'#fff',weight:2,fillColor:'#783bea',fillOpacity:1}).addTo(map).bindTooltip('Último punto');
+      if(points.length>1)end=L.circleMarker(points.at(-1),{radius:7,color:'#fff',weight:2,className:'route-end',fillColor:'#783bea',fillOpacity:1}).addTo(map).bindTooltip('Último punto');
       if(follow)center();
     }
     if(show&&!map.hasLayer(tiles))tiles.addTo(map);
@@ -72,8 +72,8 @@ function routeMap(){
       Math.abs(p.latitude)>90||Math.abs(p.longitude)>180||p.accuracy<=0)return;
     const xy=[p.latitude,p.longitude];
     if(!fix){
-      area=L.circle(xy,{radius:Math.min(p.accuracy,1500),color:'#4b6dcc',fillOpacity:.1,weight:1}).addTo(map);
-      fix=L.circleMarker(xy,{radius:6,color:'#fff',weight:2,fillColor:'#4b6dcc',fillOpacity:1}).addTo(map);
+      area=L.circle(xy,{className:'route-area',radius:Math.min(p.accuracy,1500),color:'#4b6dcc',fillOpacity:.1,weight:1}).addTo(map);
+      fix=L.circleMarker(xy,{radius:6,color:'#fff',weight:2,className:'route-fix',fillColor:'#4b6dcc',fillOpacity:1}).addTo(map);
     }else{
       fix.setLatLng(xy);area.setLatLng(xy).setRadius(Math.min(p.accuracy,1500));
     }

@@ -74,3 +74,33 @@ button:active:not(:disabled)::after,button.glass-pressed::after {animation:glass
 @keyframes glass-sweep {0%{transform:translateX(-78%) rotate(-23deg);opacity:.35}22%{opacity:.9}78%,100%{transform:translateX(78%) rotate(-23deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){button:active:not(:disabled)::after,button.glass-pressed::after {animation:none;transform:rotate(-23deg);opacity:.34}}
 .dash {display:inline-block;width:24px;border-top:3px dashed #a578ff;vertical-align:middle;margin-right:5px}
+
+/* Dark palette only: petrol blue, mint and low-contrast glass edges. */
+:root[data-theme=dark] {
+ --bg:#0e1820;--ink:#eaf4f5;--muted:#a3b9c1;--glass:#172a34cf;
+ --border:#bddbe923;--purple:#a1ddd2;--accent:#a3e5d2;--on:#132923;
+ --mesh:#1e5362;--map:#13252f;--shadow:#03090e54;
+ --glow-a:#1a3945;--glow-b:#17333d;--specular:#ddf6ff1b;
+ --glass-shade:#6fc4cb12;--rim:#c7e2eb26;--grid:#b2dbe714;
+}
+:root[data-theme=dark] .glass {
+ background:linear-gradient(145deg,#bcdef114,transparent 48%),var(--glass);
+ box-shadow:inset 0 1px 0 #e1f3fb13,0 12px 26px var(--shadow);
+}
+:root[data-theme=dark] .clock {background:#172c37dc}
+:root[data-theme=dark] .clock strong {text-shadow:none}
+:root[data-theme=dark] .primary {box-shadow:inset 0 1px 0 #f5fff34a,0 4px 12px var(--shadow)}
+:root[data-theme=dark] #map,:root[data-theme=dark] #trace {
+ background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px),linear-gradient(145deg,#1e3a46,transparent 86%);
+}
+:root[data-theme=dark] .leaflet-tile-pane {filter:invert(.91) hue-rotate(180deg) saturate(.55) brightness(1.02)}
+:root[data-theme=dark] .leaflet-control-zoom a {background:#182e38;color:#eaf4f5;border-color:#c7e2eb26}
+:root[data-theme=dark] .leaflet-control-zoom a:hover {background:#25404b}
+:root[data-theme=dark] .leaflet-control-attribution {color:#b3ccd3;background:#172a34e6}
+:root[data-theme=dark] .leaflet-control-attribution a {color:#a1ddd2}
+:root[data-theme=dark] .route-measured {stroke:#94f2c7}
+:root[data-theme=dark] .route-estimate {stroke:#8ac5e1}
+:root[data-theme=dark] .route-area {stroke:#80bfff;fill:#80bfff}
+:root[data-theme=dark] .route-fix {fill:#80bfff}
+:root[data-theme=dark] .route-end {fill:#94f2c7}
+:root[data-theme=dark] .dash {border-color:#8ac5e1}
