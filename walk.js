@@ -52,11 +52,19 @@ function syncMapView(open){
   window.requestAnimationFrame(()=>ui.resize());
 }
 byId('mapSize').onclick=()=>{focusMap=!focusMap;syncMapView(walk&&!walk.finished)};
+const updateStats=meterPanel(byId('liveStats'));
+function showStats(){
+  const active=walk&&!walk.finished;
+  byId('liveStats').hidden=!active;
+  byId('backLobby').disabled=byId('leaveRoom').disabled=Boolean(active);
+  if(active)updateStats(walk.data.meters,raceClock(),walk.data.goal);
+}
 function render(){
   const open=walk&&!walk.finished, data=open?null:saved;
   start.hidden=!!open;start.disabled=!race.readyToStart();pause.hidden=!open;finish.hidden=!open;
   pause.textContent=paused()?'Reanudar':'Pausar';
   clock.textContent=WalkSession.time(raceClock());
+  showStats();
   finish.textContent=gate?'Cancelar':'Finalizar';
   summary.hidden=!data;
   syncMapView(open);
@@ -125,7 +133,7 @@ function beginCapture(restart=false){
     watch=navigator.geolocation.watchPosition(p=>onPosition(p,id),e=>{
       if(id!==token)return;
       if(e.code===1){stopCapture();walk.pause();say('Ubicación bloqueada · permítela para este sitio y toca Reanudar.');render()}
-      else say('GPS sin respuesta · mantén Safari abierto y sal a un lugar despejado.');
+      else say('GPS sin respuesta · mantén el navegador abierto y sal a un lugar despejado.');
     },gpsOptions);
     screenLock(id);
   }catch{stopCapture();walk.pause();say('No se pudo iniciar el GPS.');render()}
@@ -133,7 +141,7 @@ function beginCapture(restart=false){
 start.onclick=()=>{
   if(!window.isSecureContext||!navigator.geolocation){say('Abre la página por HTTPS en Safari o Chrome.');return}
   if(!race.readyToStart())return;
-  if(saved&&!confirm('¿Reemplazar la última caminata?'))return;
+  if(saved&&!confirm('¿Reemplazar la última carrera?'))return;
   ui.clearFix();focusMap=true;gate=true;walk=new WalkSession();
   walk.data.goal=race.goal();walk.data.racer=race.name();
   const place=race.place();if(place){walk.data.roomCode=place.code;walk.data.playerId=place.id}
@@ -150,7 +158,7 @@ finish.onclick=()=>{
   stopCapture();ui.clearFix();
   if(gate){gate=false;walk=null;say('Salida cancelada');render();return}
   walk.finish();saved=walk.snapshot();
-  race.progress('finished',saved.meters,saved.seconds);say(saved.meters>0?'Caminata finalizada':'Caminata sin distancia medible');save(saved);render();
+  race.progress('finished',saved.meters,saved.seconds);say(saved.meters>0?'Carrera finalizada':'Carrera sin distancia medible');save(saved);render();
   summary.scrollIntoView({block:'nearest'});
 };
 document.addEventListener('visibilitychange',()=>{
@@ -162,11 +170,12 @@ window.addEventListener('pagehide',()=>{if(walk&&!walk.finished){stopCapture();w
 setInterval(()=>{
   if(walk?.active){
     clock.textContent=WalkSession.time(raceClock());
+    showStats();
     if(!gate){save(walk.snapshot());race.progress('running',walk.data.meters,walk.elapsed())}
     const gap=Date.now()-(lastFixAt||watchStarted);
     if(lastFixAt&&gap>6000&&!pullBusy&&Date.now()-pullAt>6500)refreshPosition();
     if(!retried&&gap>20000&&!pullBusy){retried=true;stopCapture();beginCapture(true)}
-    else if(gap>14000)say(lastFixAt?'GPS no está enviando más puntos · mantén la página visible.':'Esperando ubicación · abre en Safari y habilita Ubicación precisa.');
+    else if(gap>14000)say(lastFixAt?'GPS no está enviando más puntos · mantén la página visible.':'Esperando ubicación · habilita Ubicación precisa.');
   }
 },1000);
 streets.onchange=()=>{try{localStorage.setItem('running-streets',streets.checked?'on':'off')}catch{};render()};
@@ -175,7 +184,7 @@ stepLength.oninput=()=>{
   render();
 };
 clear.onclick=()=>{
-  if(!confirm('¿Borrar la última caminata?'))return;
+  if(!confirm('¿Borrar la última carrera?'))return;
   saved=null;walk=null;ui.clearFix();try{localStorage.removeItem(key)}catch{}
   say('Listo para iniciar');render();
 };
@@ -194,5 +203,5 @@ window.addEventListener('raceview',()=>{
   }
   render();requestAnimationFrame(()=>ui.resize());
 });
-if(saved)say(saved.endedAt?'Última caminata guardada':'Última caminata recuperada');
+if(saved)say(saved.endedAt?'Última carrera guardada':'Última carrera recuperada');
 render();

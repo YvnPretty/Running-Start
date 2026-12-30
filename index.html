@@ -4,57 +4,83 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Running Start · Tu caminata</title>
+<title>Running Start · Carreras GPS</title>
 <link rel="stylesheet" href="./vendor/leaflet/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-<link rel="stylesheet" href="walk.css?v=3.2">
-<link rel="stylesheet" href="race.css?v=3.2">
-<link rel="stylesheet" href="sport.css?v=3.2">
-<script defer src="theme.js?v=3.2"></script>
+<link rel="stylesheet" href="walk.css?v=3.3">
+<link rel="stylesheet" href="race.css?v=3.3">
+<link rel="stylesheet" href="sport.css?v=3.3">
+<script defer src="theme.js?v=3.3"></script>
 <script defer src="./vendor/leaflet/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script defer src="gps.js?v=3.2"></script>
-<script defer src="session.js?v=3.2"></script>
-<script defer src="route-map.js?v=3.2"></script>
-<script defer src="race-config.js?v=3.2"></script>
-<script defer src="rooms.js?v=3.2"></script>
-<script defer src="race-lobby.js?v=3.2"></script>
-<script defer src="walk.js?v=3.2"></script>
-<script defer src="sport-physics.js?v=3.2"></script>
-<script defer src="sport.js?v=3.2"></script>
+<script defer src="gps.js?v=3.3"></script>
+<script defer src="session.js?v=3.3"></script>
+<script defer src="route-map.js?v=3.3"></script>
+<script defer src="race-config.js?v=3.3"></script>
+<script defer src="rooms.js?v=3.3"></script>
+<script defer src="race-lobby.js?v=3.3"></script>
+<script defer src="training.js?v=3.3"></script>
+<script defer src="walk.js?v=3.3"></script>
+<script defer src="sport-physics.js?v=3.3"></script>
+<script defer src="sport.js?v=3.3"></script>
 </head>
 <body>
 <div id="sportBackdrop" class="sport-backdrop" aria-hidden="true"></div>
 <section id="entry" class="entry" aria-label="Entrada a Running Start">
   <div class="glass entry-card">
-    <div class="entry-mark"><svg aria-hidden="true" viewBox="0 0 40 28"><path d="M1 25 19 3h9L10 25zm16 0L35 3h5L22 25z"/></svg><span>CLUB DE CARRERA</span></div>
-    <p class="kicker">RUNNING START</p>
+    <div class="entry-mark"><svg aria-hidden="true" viewBox="0 0 40 28"><path d="M1 25 19 3h9L10 25zm16 0L35 3h5L22 25z"/></svg><span>RUNNING START</span></div>
+
     <h1>La pista <em>te espera.</em></h1>
     <p class="muted" id="boot" role="status">Preparando la pista…</p>
     <form id="login" hidden>
-      <p class="muted">Elige el alias con el que aparecerás en las carreras.</p>
+      <p class="muted">Corre por tu cuenta o únete a una carrera con amigos.</p>
       <label for="racerName">Nombre de corredor</label>
-      <input id="racerName" autocomplete="nickname" maxlength="24" minlength="2" required>
+      <input id="racerName" placeholder="Tu alias" autocomplete="nickname" maxlength="24" minlength="2" required>
       <button class="primary" id="enterRace" type="submit">Entrar con alias</button>
-      <small class="muted">El alias y tu lugar se recuerdan en este navegador.</small>
+      <button type="button" id="tryDemo">▶ Probar 100 m sin GPS</button>
+      <small class="muted">La demo dura 15 segundos y no guarda resultados.</small>
     </form>
   </div>
 </section>
+<dialog id="demo" aria-labelledby="demoTitle">
+  <div class="race-head"><span class="kicker">DEMO · 100 M</span><button id="exitDemo">Cerrar</button></div>
+  <h2 id="demoTitle" role="status">Carrera de prueba</h2>
+  <svg viewBox="0 0 320 164" aria-hidden="true">
+    <rect x="30" y="30" width="260" height="104" rx="52" stroke="currentColor" stroke-width="50" opacity=".1" fill="none"/>
+    <g fill="none" stroke="currentColor" opacity=".3">
+      <rect x="14" y="14" width="292" height="136" rx="68"/>
+      <rect x="46" y="46" width="228" height="72" rx="36"/>
+      <path d="M160 109v50m-5-50v50" stroke-width="3"/>
+    </g>
+    <path id="lap" pathLength="100" d="M160 134H82a52 52 0 0 1 0-104h156a52 52 0 0 1 0 104Z" fill="none" stroke="currentColor" stroke-width="7"/>
+    <circle id="runner" r="9" fill="currentColor" stroke="white" stroke-width="3"/>
+    <text id="demoClock" x="160" y="91" text-anchor="middle" fill="currentColor" font-size="26" font-weight="800"></text>
+  </svg>
+  <div id="demoStats"></div>
+  <div class="actions"><button id="toggleDemo" class="primary">Pausar</button><button id="resetDemo">Reiniciar</button></div>
+  <small class="muted">Recorrido simulado. No usa tu ubicación ni participa en las salas.</small>
+</dialog>
 <main class="shell">
 <header class="top">
   <div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="m6 24 6-11 5 5L25 7M20 7h5v5"/></svg></span><span>Running Start</span></div>
   <button type="button" id="theme" class="subtle" aria-pressed="false">Modo oscuro</button>
 </header>
 <section class="intro">
-  <div><p class="kicker">CAMINATA POR GPS</p><h1><span class="sport-normal-title">Traza tu recorrido</span><span class="sport-lobby-title">Entra a la pista</span></h1><p class="muted">Tu ruta en el mapa y tus pasos al terminar.</p></div>
+  <div><p class="kicker">CARRERAS POR GPS</p><h1><span class="sport-normal-title">Traza tu recorrido</span><span class="sport-lobby-title">Entra a la pista</span></h1><p class="muted">Sigue tu distancia y ritmo en vivo.</p></div>
 </section>
 <section id="raceLobby" class="glass race-panel" hidden aria-labelledby="raceTitle">
-  <div class="race-head"><div><p class="kicker">ZONA DE SALIDA</p><h2 id="raceTitle">Carreras activas</h2></div><span id="racer" class="racer"></span></div>
-  <p class="muted" role="status" id="roomsState">Buscando carreras…</p>
-  <ul class="race-list" id="roomsList"></ul>
-  <div class="race-controls"><label for="raceGoal">Meta</label>
-    <select id="raceGoal"><option value="0">Libre</option><option value="100">100 m</option><option value="400">400 m</option><option value="1000">1 km</option></select>
-    <button id="createRoom" class="primary" type="button">Crear carrera</button>
+  <div class="race-head"><div><p class="kicker">ZONA DE SALIDA</p><h2 id="raceTitle">Nueva carrera</h2></div><span id="racer" class="racer"></span></div>
+  <div class="race-controls">
+    <fieldset id="raceGoal"><legend>Elige tu meta</legend>
+      <label><input type="radio" name="goal" value="0" checked>Libre</label>
+      <label><input type="radio" name="goal" value="100">100 m</label>
+      <label><input type="radio" name="goal" value="400">400 m</label>
+      <label><input type="radio" name="goal" value="1000">1 km</label>
+    </fieldset>
+    <button id="createRoom" class="primary" type="button">Crear sala</button>
     <button id="soloRace" type="button">Correr solo</button>
   </div>
+  <h3>Salas disponibles</h3>
+  <p class="muted" role="status" id="roomsState">Buscando carreras…</p>
+  <ul class="race-list" id="roomsList"></ul>
   <button type="button" class="subtle" id="changeRacer">Cambiar corredor</button>
 </section>
 <button type="button" id="backLobby" class="subtle back-lobby" hidden>Volver a carreras</button>
@@ -74,6 +100,7 @@
   <div id="raceCountdown" class="race-count" aria-live="polite" hidden></div>
   <span id="raceLive" class="race-live" hidden></span>
   </div>
+  <div id="liveStats" hidden></div>
   <div class="map-foot">
     <label><input id="streets" type="checkbox" checked> Mostrar calles</label>
     <div class="map-buttons">
@@ -84,13 +111,13 @@
   <p class="map-note" id="mapNote" hidden></p>
   <p class="map-note" id="legend" hidden><span class="dash" aria-hidden="true"></span> Línea punteada: trazo aproximado</p>
 </section>
-<div id="controlsHome"><nav class="actions glass" id="walkControls" aria-label="Controles de caminata">
+<div id="controlsHome"><nav class="actions glass" id="walkControls" aria-label="Controles de carrera">
   <button type="button" id="start" class="primary">Iniciar carrera</button>
   <button type="button" id="pause" class="subtle" hidden>Pausar</button>
   <button type="button" id="finish" class="primary" hidden>Finalizar</button>
 </nav></div>
 <section id="summary" class="glass summary" hidden aria-labelledby="summaryTitle">
-  <h2 id="summaryTitle">Resumen de tu caminata</h2>
+  <h2 id="summaryTitle">Resumen de carrera</h2>
   <dl class="metrics">
     <div><dt>Distancia GPS</dt><dd id="distance">—</dd></div>
     <div><dt>Pasos estimados</dt><dd id="steps">—</dd></div>
@@ -101,9 +128,9 @@
     <label for="stepLength">Largo de un paso <span class="muted">(cm)</span></label>
     <input id="stepLength" type="number" min="30" max="150" step="1" inputmode="numeric" value="70">
   </div>
-  <div class="summary-actions"><button type="button" id="download" class="subtle">Guardar JSON</button><button type="button" id="clear" class="subtle">Borrar caminata</button></div>
+  <div class="summary-actions"><button type="button" id="download" class="subtle">Guardar JSON</button><button type="button" id="clear" class="subtle">Borrar recorrido</button></div>
 </section>
-<footer><p>La caminata se guarda en este navegador. Al mostrar calles, se solicitan imágenes de la zona visible a OpenStreetMap. Puedes desactivarlas sin dejar de registrar.</p><p>Mantén la página visible y la pantalla encendida. El GPS estima distancia; los pasos se calculan con el largo de un paso, no se cuentan directamente.</p></footer>
+<footer><p>El recorrido se guarda en este navegador. Al mostrar calles, se solicitan imágenes de la zona visible a OpenStreetMap. Puedes desactivarlas sin dejar de registrar.</p><p>Mantén la página visible y la pantalla encendida. El GPS estima distancia; los pasos se calculan con el largo de un paso, no se cuentan directamente.</p></footer>
 </main>
 </body>
 </html>

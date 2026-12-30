@@ -41,3 +41,39 @@
  .sport-lobby .race-controls select {width:100%}
  .sport-lobby .race-controls button {width:100%;padding-inline:6px}
 }
+
+/* El panel comparte la misma escala en la prueba y el recorrido GPS. */
+.training {padding:10px 14px;background:var(--bg);font-variant-numeric:tabular-nums}
+.training dl {display:grid;grid-template-columns:1fr 1.25fr 1fr;text-align:center}
+.training dl div+div {border-left:1px solid var(--grid)}
+.training dt {font-size:clamp(.68rem,3vw,.82rem)}
+.training dd {color:var(--purple);letter-spacing:-.035em}
+.training progress {display:block;width:100%;height:8px;margin-top:8px;accent-color:var(--accent)}
+.immersive .map-card {grid-template-rows:auto minmax(0,1fr) repeat(5,auto)}
+#demo {color:var(--ink);background:var(--bg);padding:clamp(14px,4vw,26px);width:min(94vw,440px);border:1px solid var(--rim);border-radius:24px}
+#demo::backdrop {background:#0d0928a6;backdrop-filter:blur(8px)}
+#demo h2 {font-size:1.6rem;letter-spacing:-.04em}
+#demo svg {display:block;color:var(--purple);margin:18px auto;width:100%;max-height:34dvh}
+#demoStats {background:var(--glass);padding-inline:4px;border-radius:14px}
+#tryDemo {color:var(--purple);border-color:currentColor}
+.entry-card h1 {max-width:none}
+.entry-card h1 em {display:block}
+.entry-card small {text-align:center}
+.entry-card input:focus {outline-offset:1px}
+.entry-card input,.entry-card button {min-height:48px}
+.entry-card form,.entry-card,.race-board strong,.racer {min-width:0;overflow-wrap:anywhere}
+.entry:not([hidden]) ~ .shell {display:none}
+.sport-canvas {opacity:.45}
+@media(max-height:480px){.training{padding-block:3px}.training progress{margin-top:2px}}
+#raceLobby {padding:clamp(16px,4vw,28px)}
+#raceLobby h2 {font-size:1.4rem;letter-spacing:-.04em}
+#raceLobby h3 {margin:22px 0 4px;font-size:1rem}
+#raceLobby .race-controls {display:grid;grid-template-columns:1fr 1fr;margin-top:20px;gap:12px}
+#raceGoal {margin:0 0 4px;padding:0;min-width:0;border:none;grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#raceGoal legend,#roomsState {font-size:.9rem;color:var(--muted);margin-bottom:8px}
+#raceGoal label {position:relative;display:grid;place-items:center;min-height:46px;border-radius:12px;background:var(--bg);font-size:clamp(.8rem,3vw,1rem);font-weight:650;cursor:pointer}
+#raceGoal input {position:absolute;opacity:0;inset:0;margin:0;width:100%;height:100%;cursor:pointer}
+#raceGoal label:has(:checked) {color:var(--purple);box-shadow:inset 0 0 0 2px currentColor}
+#raceGoal label:focus-within {outline:2px solid var(--purple);outline-offset:2px}
+#changeRacer {color:var(--purple);background:none;border:none;padding:0;font-size:.88rem}
+.sport-lobby .sport-canvas {opacity:.2}

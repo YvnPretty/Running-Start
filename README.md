@@ -1,16 +1,15 @@
 # Running Start
 
-Prueba web real para iOS y Android: pasos estimados mediante acelerómetro y distancia mediante GPS. No incluye simulaciones.
+## Prueba rápida
 
-Abre la URL HTTPS en Safari de iPhone o Chrome de Android. Pulsa Activar movimiento, acepta el permiso y después Iniciar recorrido. Camina 20 pasos con el teléfono en el bolsillo y compara el resultado. Mantén la página visible y la pantalla encendida.
+Abre la portada y elige **Probar 100 m sin GPS**. La vuelta de 15 segundos es una simulación local. Puedes pausarla, reanudarla o repetirla. No pide ubicación, guarda marcas ni entra en las salas.
 
-## Alcance
+Para correr de verdad, abre el sitio por HTTPS en tu celular. Ingresa un alias, elige una meta y pulsa **Correr solo** o **Crear sala**. También puedes unirte a otra sala con su propia meta. Pulsa **Iniciar carrera**, permite la ubicación precisa y espera la cuenta regresiva.
 
-- `devicemotion` detecta impactos: es experimental, puede contar sacudidas y no accede al podómetro nativo de iOS o Android.
-- `geolocation.watchPosition` registra distancia GPS con filtros de precisión y saltos; puede tener errores.
-- Captura pausada al ocultar la página. No garantiza seguimiento en segundo plano.
-- Última sesión guardada solo en localStorage del celular, incluidas coordenadas. Descarga JSON y borrado disponibles.
-- No envía datos a un servidor ni sincroniza a los 10 participantes. Esa fase requiere API y aplicación Android para segundo plano.
+- El ritmo medio se calcula a partir de 10 m con el tiempo activo. Al alcanzar la meta puedes continuar hasta pulsar **Finalizar**.
+- Mantén la pantalla encendida y la página visible. El registro se pausa en segundo plano.
+- El recorrido queda en este navegador. Al activar las calles, OpenStreetMap recibe solicitudes de imágenes de la zona. Las salas sincronizan el alias, el estado, la distancia y el tiempo, sin coordenadas.
+- Los pasos se estiman por distancia y longitud del paso. La prueba experimental de acelerómetro está en `sensores.html`.
 
 ## Desarrollo
 

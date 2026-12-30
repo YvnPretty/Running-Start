@@ -2,10 +2,15 @@
 function setupRaceLobby(){
   const $=id=>document.getElementById(id),api=raceApi();
   const entry=$('entry'),login=$('login'),lobby=$('raceLobby'),panel=$('roomPanel');
-  const map=$('mapCard'),controls=$('controlsHome'),goal=$('raceGoal');
+  const map=$('mapCard'),controls=$('controlsHome'),goal=()=>Number($('raceGoal').querySelector(':checked').value);
   const state=$('roomsState'),list=$('roomsList'),live=$('raceLive'),board=$('raceBoard');
   let name='',mode='',room=null,listing=false,joining=false,soloGoal=0,pending=null;
   const format=n=>n===0?'Libre':n===1000?'1 km':n+' m';
+  function setJoining(value){
+    joining=value;
+    for(const id of ['changeRacer','soloRace','createRoom','raceGoal'])$(id).disabled=value;
+    for(const button of list.querySelectorAll('button'))button.disabled=value;
+  }
   function show(modeValue){
     mode=modeValue;
     const ready=mode==='solo'||mode==='room';
@@ -36,22 +41,23 @@ function setupRaceLobby(){
     listing=true;
     try {
       const data=await api.directory();if(mode!=='lobby'||joining)return;
-      list.replaceChildren();state.textContent=data.rooms.length?'Entra a una carrera o crea la tuya.':'No hay carreras activas. Puedes abrir una.';
+      list.replaceChildren();state.textContent=data.rooms.length?'Al unirte, corres con la meta de la sala.':'Sin salas activas. Puedes crear la primera.';
       for(const r of data.rooms){
         const row=document.createElement('li'),info=document.createElement('span'),button=document.createElement('button');
         info.textContent=format(r.goal)+' · '+r.count+' '+(r.count===1?'corredor':'corredores')+(r.running?' · En curso':' · Por iniciar');
         button.type='button';button.textContent='Unirme';button.onclick=()=>join(r.code);
         row.append(info,button);list.append(row);
       }
-    }catch(e){state.textContent=e.message}
-    finally{listing=false}
+    }catch(e){
+      if(mode==='lobby'&&!joining)state.textContent='Sin conexión a las salas. Puedes correr solo mientras reintentamos.';
+    }finally{listing=false}
   }
   async function join(code){
     if(joining)return;
-    joining=true;state.textContent=code?'Uniéndote a la carrera…':'Abriendo la carrera…';
-    try{const r=await api.join(name,code,Number(goal.value));show('room');showRoom(r)}
+    setJoining(true);state.textContent=code?'Uniéndote a la carrera…':'Abriendo la carrera…';
+    try{const r=await api.join(name,code,goal());show('room');showRoom(r)}
     catch(e){state.textContent=e.message}
-    finally{joining=false}
+    finally{setJoining(false)}
   }
   const field=$('racerName'),enter=$('enterRace');
   const savedName=()=>{try{return localStorage.getItem('running-racer')||''}catch{return ''}};
@@ -67,17 +73,17 @@ function setupRaceLobby(){
     }
     try{localStorage.setItem('running-racer',name)}catch{}
     entryLabel();$('racer').textContent=name;entry.hidden=true;show('lobby');
-    joining=true;state.textContent='Buscando tu carrera…';
+    setJoining(true);state.textContent='Buscando tu carrera…';
     try{
       const previous=await api.recover(name);
       if(previous){show('room');showRoom(previous);return}
     }catch(e){state.textContent=e.message}
-    finally{joining=false}
+    finally{setJoining(false)}
     directory();
   };
   $('changeRacer').onclick=()=>{show('entry');entry.hidden=false;$('racerName').focus()};
   $('createRoom').onclick=()=>join('');
-  $('soloRace').onclick=()=>{if(joining)return;soloGoal=Number(goal.value);live.textContent='Carrera individual · '+format(soloGoal);live.hidden=false;show('solo')};
+  $('soloRace').onclick=()=>{if(joining)return;soloGoal=goal();live.textContent='Carrera individual · '+format(soloGoal);live.hidden=false;show('solo')};
   $('leaveRoom').onclick=()=>{api.leave();room=null;pending=null;live.hidden=true;show('lobby');directory()};
   $('backLobby').onclick=()=>{live.hidden=true;show('lobby');directory()};
   $('boot').hidden=true;login.hidden=false;show('entry');
